@@ -117,7 +117,7 @@ function App() {
 
         </section>
       )}
-
+  {/* ДОМАШКА */}
       {isModalOpen && (
         <Modal title="Покупка товара" onClose={closeModal}>
           <p>Спасибо за покупку!</p>
