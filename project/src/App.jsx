@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { fetchProducts } from "./data/products";
 
 import Tabs from "./components/Tabs/Tabs";
@@ -29,6 +29,44 @@ function App() {
   ]);
   const [postFilter, setPostFilter] = useState("all");
 
+  const [profile, setProfile] = useState({
+    full_name: "Акарыс А.",
+    username: "AKA41",
+    email: "AKA41@gmail.com",
+    address: { street: "ул. Пушкина, д. 10", city: "Алматы", zip: "050000" },
+    cart: [
+      { id: 1, title: "Macbook", price: 1999, quantity: 1 },
+      { id: 2, title: "Iphone", price: 899, quantity: 2 },
+    ],
+  });
+  const [saved, setSaved] = useState(true);
+
+  useEffect(() => {
+    const savedProfile = localStorage.getItem("profile");
+    if (savedProfile) setProfile(JSON.parse(savedProfile));
+  }, []);
+
+  useEffect(() => {
+    setSaved(false);
+    const timeout = setTimeout(() => {
+      localStorage.setItem("profile", JSON.stringify(profile));
+      setSaved(true);
+    }, 500);
+    return () => clearTimeout(timeout);
+  }, [profile]);
+
+  useEffect(() => {
+    document.title = `Профиль: ${profile.full_name}`;
+  }, [profile.full_name]);
+
+  useEffect(() => {
+    if (tab !== "profile") return;
+    const id = setInterval(() => {
+      console.log("Автосохранение профиля");
+    }, 5000);
+    return () => clearInterval(id);
+  }, [tab]);
+
   function editPost(id, newText) {
     setPosts(posts.map(p => p.id === id ? { ...p, text: newText } : p));
   }
@@ -40,13 +78,6 @@ function App() {
   function toggleSaved(id) {
     setPosts(posts.map(p => p.id === id ? { ...p, saved: !p.saved } : p));
   }
-
-  const visiblePosts = posts.filter(p => {
-    if (postFilter === "all") return true;
-    if (postFilter === "liked") return p.liked;
-    if (postFilter === "saved") return p.saved;
-    return true;
-  });
 
   function openModal() { setIsModalOpen(true); }
   function closeModal() { setIsModalOpen(false); }
@@ -67,14 +98,12 @@ function App() {
     });
   }, [products, query, filter]);
 
-  useEffect(() => {
-    if (tab !== "shop") return;
-    setLoading(true);
-    fetchProducts()
-      .then(setProducts)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [tab]);
+  const visiblePosts = posts.filter(p => {
+    if (postFilter === "all") return true;
+    if (postFilter === "liked") return p.liked;
+    if (postFilter === "saved") return p.saved;
+    return true;
+  });
 
   return (
     <div className={styles.app}>
@@ -114,15 +143,15 @@ function App() {
         <section className={styles.section}>
           <h1 className={styles.title}>Профиль</h1>
           <Profile
-            full_name="Акарыс А."
-            username="АКА41"
-            email="AKA41@gmail.com"
-            address={{ street: "ул. Пушкина, д. 10", city: "Алматы", zip: "050000" }}
-            cart={[
-              { id: 1, title: "Macbook", price: 1999, quantity: 1 },
-              { id: 2, title: "Iphone", price: 899, quantity: 2 },
-            ]}
+            full_name={profile.full_name}
+            username={profile.username}
+            email={profile.email}
+            address={profile.address}
+            cart={profile.cart}
           />
+          <div style={{ marginTop: "8px" }}>
+            {saved ? "Профиль сохранён" : "Сохранение..."}
+          </div>
         </section>
       )}
 
@@ -133,7 +162,6 @@ function App() {
           <button onClick={() => setPostFilter("liked")}>Лайкнутые</button>
           <button onClick={() => setPostFilter("saved")}>Сохранённые</button>
         </div>
-
         {visiblePosts.map(post => (
           <div key={post.id} style={{ border: "1px solid #ccc", padding: "8px", marginBottom: "8px" }}>
             <p><b>Текст:</b> {post.text}</p>

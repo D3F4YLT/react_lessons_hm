@@ -1,5 +1,4 @@
 .profile {
-  border: 1px solid #ccc;
   padding: 16px;
   border-radius: 12px;
   background: #f7f7f7;
@@ -7,21 +6,32 @@
 }
 
 .avatar {
-  width: 100px;
-  height: 100px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   object-fit: cover;
+  margin-bottom: 16px;
 }
 
-.fullName {
-  margin: 8px 0;
+.name {
+  font-size: 1.5em;
+  margin: 0;
 }
 
 .username {
   color: #555;
-  margin-bottom: 8px;
+  margin: 4px 0;
 }
 
-.email, .address {
-  margin-bottom: 4px;
+.email {
+  margin: 4px 0 12px 0;
+}
+
+.address, .cart {
+  margin-bottom: 12px;
+}
+
+.cartItem {
+  border-top: 1px solid #ddd;
+  padding: 4px 0;
 }
