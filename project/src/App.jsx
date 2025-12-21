@@ -6,6 +6,7 @@ import Modal from "./components/Modal/Modal";
 import LikeButton from "./components/LikeButton/LikeButton";
 import Search from "./components/Search/Search";
 import ProductCard from "./components/ProductCard/ProductCard";
+import Profile from "./components/Profile/Profile";
 
 import styles from "./App.module.css";
 
@@ -108,7 +109,23 @@ function App() {
           </div>
         </section>
       )}
-      
+
+      {tab === "profile" && (
+        <section className={styles.section}>
+          <h1 className={styles.title}>Профиль</h1>
+          <Profile
+            full_name="Акарыс А."
+            username="АКА41"
+            email="AKA41@gmail.com"
+            address={{ street: "ул. Пушкина, д. 10", city: "Алматы", zip: "050000" }}
+            cart={[
+              { id: 1, title: "Macbook", price: 1999, quantity: 1 },
+              { id: 2, title: "Iphone", price: 899, quantity: 2 },
+            ]}
+          />
+        </section>
+      )}
+
       <section className={styles.section}>
         <h1 className={styles.title}>Задачи / Посты</h1>
         <div style={{ marginBottom: "16px" }}>
