@@ -22,47 +22,56 @@ function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  function openModal() {
-    setIsModalOpen(true);
+  const [posts, setPosts] = useState([
+    { id: 1, text: "Первая задача", liked: false, saved: false },
+    { id: 2, text: "Вторая задача", liked: true, saved: true },
+  ]);
+  const [postFilter, setPostFilter] = useState("all");
+
+  function editPost(id, newText) {
+    setPosts(posts.map(p => p.id === id ? { ...p, text: newText } : p));
   }
 
-  function closeModal() {
-    setIsModalOpen(false);
+  function toggleLikePost(id) {
+    setPosts(posts.map(p => p.id === id ? { ...p, liked: !p.liked } : p));
   }
+
+  function toggleSaved(id) {
+    setPosts(posts.map(p => p.id === id ? { ...p, saved: !p.saved } : p));
+  }
+
+  const visiblePosts = posts.filter(p => {
+    if (postFilter === "all") return true;
+    if (postFilter === "liked") return p.liked;
+    if (postFilter === "saved") return p.saved;
+    return true;
+  });
+
+  function openModal() { setIsModalOpen(true); }
+  function closeModal() { setIsModalOpen(false); }
 
   function toggleLikeSafe() {
-    setIsLiked((prev) => {
-      setLikesCount((count) => (prev ? count - 1 : count + 1));
+    setIsLiked(prev => {
+      setLikesCount(count => (prev ? count - 1 : count + 1));
       return !prev;
     });
   }
 
   const visibleProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-
     return products.filter((p) => {
-      const matchesSearch = p.title
-        .toLowerCase()
-        .includes(normalized);
-
-      const matchesFilter =
-        filter === "all" ||
-        (filter === "inStock" && p.inStock);
-
+      const matchesSearch = p.title.toLowerCase().includes(normalized);
+      const matchesFilter = filter === "all" || (filter === "inStock" && p.inStock);
       return matchesSearch && matchesFilter;
     });
   }, [products, query, filter]);
 
   useEffect(() => {
     if (tab !== "shop") return;
-
     setLoading(true);
-
     fetchProducts()
       .then(setProducts)
-      .catch((err) => {
-        console.error("Ошибка загрузки товаров", err);
-      })
+      .catch(console.error)
       .finally(() => setLoading(false));
   }, [tab]);
 
@@ -73,30 +82,21 @@ function App() {
       {tab === "feed" && (
         <section className={styles.section}>
           <h1 className={styles.title}>Лента</h1>
-
-          <LikeButton
-            isLiked={isLiked}
-            likesCount={likesCount}
-            onToggle={toggleLikeSafe}
-          />
+          <LikeButton isLiked={isLiked} likesCount={likesCount} onToggle={toggleLikeSafe} />
         </section>
       )}
 
       {tab === "shop" && (
         <section className={styles.section}>
           <h1 className={styles.title}>Магазин</h1>
-
           <Search value={query} onChange={setQuery} />
-
           <div className={styles.filters}>
             <button onClick={() => setFilter("all")}>Все</button>
             <button onClick={() => setFilter("inStock")}>В наличии</button>
           </div>
-
           {loading && <p>Загрузка...</p>}
-
           <div className={styles.products}>
-            {visibleProducts.map((product) => (
+            {visibleProducts.map(product => (
               <ProductCard
                 key={product.id}
                 title={product.title}
@@ -108,6 +108,34 @@ function App() {
           </div>
         </section>
       )}
+      
+      <section className={styles.section}>
+        <h1 className={styles.title}>Задачи / Посты</h1>
+        <div style={{ marginBottom: "16px" }}>
+          <button onClick={() => setPostFilter("all")}>Все</button>
+          <button onClick={() => setPostFilter("liked")}>Лайкнутые</button>
+          <button onClick={() => setPostFilter("saved")}>Сохранённые</button>
+        </div>
+
+        {visiblePosts.map(post => (
+          <div key={post.id} style={{ border: "1px solid #ccc", padding: "8px", marginBottom: "8px" }}>
+            <p><b>Текст:</b> {post.text}</p>
+            <button onClick={() => toggleLikePost(post.id)}>{post.liked ? "❤️" : "🤍"} Лайк</button>
+            <button onClick={() => toggleSaved(post.id)} style={{ marginLeft: "8px" }}>
+              {post.saved ? "Сохранено" : "Сохранить"}
+            </button>
+            <button
+              onClick={() => {
+                const newText = prompt("Новый текст:", post.text);
+                if (newText) editPost(post.id, newText);
+              }}
+              style={{ marginLeft: "8px" }}
+            >
+              Редактировать
+            </button>
+          </div>
+        ))}
+      </section>
 
       {isModalOpen && (
         <Modal title="Покупка товара" onClose={closeModal}>
