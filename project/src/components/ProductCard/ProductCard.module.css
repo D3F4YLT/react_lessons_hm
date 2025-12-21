@@ -1,17 +1,22 @@
 .card {
   padding: 16px;
-  border: 1px solid #eee;
-  border-radius: 14px;
-  background: white;
+  border-radius: 12px;
+  background: #f7f7f7;
+}
+
+.image {
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 8px;
 }
 
 .title {
-  margin: 0 0 6px;
+  font-size: 18px;
+  margin: 8px 0;
 }
 
 .price {
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-weight: bold;
 }
 
 .inStock {
@@ -20,27 +25,4 @@
 
 .outOfStock {
   color: red;
-}
-
-.sale {
-  color: #0057ff;
-}
-
-.noSale {
-  color: #777;
-}
-
-.button {
-  margin-top: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  background: #111;
-  color: white;
-}
-
-.button:disabled {
-  background: #ccc;
-  cursor: not-allowed;
 }

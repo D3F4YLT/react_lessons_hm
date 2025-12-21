@@ -37,7 +37,6 @@ function App() {
     });
   }
 
-  // ✅ Фильтрация теперь от products
   const visibleProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
 
@@ -48,19 +47,12 @@ function App() {
 
       const matchesFilter =
         filter === "all" ||
-        (filter === "inStock" && p.inStock) ||
-        (filter === "sale" && p.sale);
+        (filter === "inStock" && p.inStock);
 
       return matchesSearch && matchesFilter;
     });
   }, [products, query, filter]);
 
-  function buyProduct(productId) {
-    console.log("Покупка товара:", productId);
-    openModal();
-  }
-
-  // ✅ Загрузка товаров
   useEffect(() => {
     if (tab !== "shop") return;
 
@@ -73,24 +65,6 @@ function App() {
       })
       .finally(() => setLoading(false));
   }, [tab]);
-
-  // ✅ Восстановление вкладки
-  useEffect(() => {
-    const savedTab = localStorage.getItem("tab");
-    if (savedTab) {
-      setTab(savedTab);
-    }
-  }, []);
-
-  // ✅ Сохранение вкладки
-  useEffect(() => {
-    localStorage.setItem("tab", tab);
-  }, [tab]);
-
-  // ✅ Сохранение лайка
-  useEffect(() => {
-    localStorage.setItem("liked", JSON.stringify(isLiked));
-  }, [isLiked]);
 
   return (
     <div className={styles.app}>
@@ -117,31 +91,21 @@ function App() {
           <div className={styles.filters}>
             <button onClick={() => setFilter("all")}>Все</button>
             <button onClick={() => setFilter("inStock")}>В наличии</button>
-            <button onClick={() => setFilter("sale")}>Со скидкой</button>
           </div>
 
           {loading && <p>Загрузка...</p>}
 
           <div className={styles.products}>
-            {!loading && visibleProducts.length === 0 && (
-              <p className={styles.empty}>Товары не найдены</p>
-            )}
-
             {visibleProducts.map((product) => (
               <ProductCard
                 key={product.id}
-                product={product}
-                onBuy={buyProduct}
+                title={product.title}
+                price={product.price}
+                image={product.image}
+                inStock={product.inStock}
               />
             ))}
           </div>
-        </section>
-      )}
-
-      {tab === "profile" && (
-        <section className={styles.section}>
-          <h1 className={styles.title}>Профиль</h1>
-          <p>Здесь будет информация о пользователе</p>
         </section>
       )}
 
