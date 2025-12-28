@@ -1,18 +1,18 @@
-import styles from "./ProductCard.module.css";
+import { useNavigate } from "react-router-dom"
 
-function ProductCard({ title, price, image, inStock }) {
+function ProductCard({ product }) {
+  const navigate = useNavigate()
+
   return (
-    <div className={styles.card} style={{ border: "1px solid #ddd" }}>
-      <img src={image} alt={title} className={styles.image} />
+    <div>
+      <h3>{product.title}</h3>
+      <p>Цена: {product.price}</p>
 
-      <h3 className={styles.title}>{title}</h3>
-      <p className={styles.price}>${price}</p>
-
-      <p className={inStock ? styles.inStock : styles.outOfStock}>
-        {inStock ? "В наличии" : "Нет в наличии"}
-      </p>
+      <button onClick={() => navigate(`/shop/${product.id}`)}>
+        Подробнее
+      </button>
     </div>
-  );
+  )
 }
 
-export default ProductCard;
+export default ProductCard
